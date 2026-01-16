@@ -130,6 +130,8 @@ class Template(Resource):
 
         if self.is_gif:
             for template in self.image:
+                if image.ndim == 2 and template.ndim == 3:
+                     template = cv2.cvtColor(template, cv2.COLOR_RGB2GRAY)
                 res = cv2.matchTemplate(image, template, cv2.TM_CCOEFF_NORMED)
                 _, sim, _, _ = cv2.minMaxLoc(res)
                 # print(self.file, sim)
@@ -139,7 +141,12 @@ class Template(Resource):
             return False
 
         else:
-            res = cv2.matchTemplate(image, self.image, cv2.TM_CCOEFF_NORMED)
+            if image.ndim == 2 and self.image.ndim == 3:
+                image_template = cv2.cvtColor(self.image, cv2.COLOR_RGB2GRAY)
+            else:
+                image_template = self.image
+
+            res = cv2.matchTemplate(image, image_template, cv2.TM_CCOEFF_NORMED)
             _, sim, _, _ = cv2.minMaxLoc(res)
             # print(self.file, sim)
             return sim > similarity
